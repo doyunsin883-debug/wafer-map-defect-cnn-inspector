@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor User as 검토 사용자
+    participant UI as 브라우저
+    participant API as Flask review_app
+    participant Store as 테스트 예측 CSV
+    participant Policy as review_policy
+    User->>UI: 비율·정책·비용 선택
+    UI->>API: GET /api/review
+    API->>Store: 확률·원본 인덱스 읽기
+    API->>Policy: 정답 없이 점수·선정 계산
+    Policy-->>API: 선정 인덱스
+    API->>API: 선정 후 정답으로 잔여 오류 평가
+    API-->>UI: 추천 목록·평가지표 JSON
+    User->>UI: 추천 표본 클릭
+    UI->>API: GET /api/map/position
+    API-->>UI: 저장된 52×52 맵
+    UI-->>User: Canvas에 다이 상태 표시

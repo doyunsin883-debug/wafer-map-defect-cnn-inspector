@@ -8,9 +8,9 @@ Shin Do-yun contributed **topic selection, data analysis, CNN modeling, and indu
 
 ## The project in three posters
 
-![Question, workflow, and genuine source patterns](output/pdf/poster_page_01_en.png)
-![Data audit, models, and confusion matrix](output/pdf/poster_page_02_en.png)
-![Review allocation and limitations](output/pdf/poster_page_03_en.png)
+![Question, workflow, and genuine source patterns](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/mobile_poster_page_01_en.png)
+![Data audit, models, and confusion matrix](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/mobile_poster_page_02_en.png)
+![Review allocation and limitations](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/mobile_poster_page_03_en.png)
 
 ## Question and evidence
 

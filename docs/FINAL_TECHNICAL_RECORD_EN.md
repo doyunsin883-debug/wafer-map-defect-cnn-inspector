@@ -14,17 +14,9 @@ Two wafers can have the same fail-die fraction but different spatial patterns. A
 
 A second question follows: even if the model is accurate, which predictions should a reviewer inspect first? Model errors remain, while review capacity is limited. This connects classification with **quality engineering, decision analysis, and resource allocation**.
 
-```mermaid
-flowchart TD
-    Q[Equal fail rates can hide different patterns] --> D[Validate public maps and labels]
-    D --> M[Train nine-class CNN]
-    M --> E[Measure errors and class weaknesses]
-    E --> U[Human review capacity is limited]
-    U --> C[Calibrate probability estimates]
-    C --> P[Select cases within count or time budgets]
-    P --> R[Compare residual errors, assumed loss, workload]
-    R --> L[Record gains and unfavorable results]
-```
+![workflow diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/workflow_en.png)
+
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_EN_workflow.mmd)
 
 ## 3. Data-science use-case specification
 
@@ -45,19 +37,9 @@ flowchart TD
 
 If experiments are incomplete, the API returns HTTP 503 with a message. An out-of-range map position returns 400. Changing the policy does not retrain the CNN. The application does not collect actual human correction decisions.
 
-```mermaid
-flowchart LR
-    A[Analyst / developer] --> U1([Validate data])
-    A --> U2([Train, calibrate, evaluate])
-    A --> U3([Generate report])
-    B[Review user] --> U4([Choose policy and capacity])
-    B --> U5([Inspect recommended maps])
-    C[Offline evaluator] --> U6([Reveal truth])
-    subgraph S[Implemented system boundary]
-      U1 --> U2 --> U3
-      U2 --> U4 --> U5 --> U6
-    end
-```
+![usecase diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/usecase_en.png)
+
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_EN_usecase.mmd)
 
 This Mermaid diagram expresses use-case relationships; it is not a claim of strict UML-tool compliance.
 
@@ -110,13 +92,9 @@ A convolutional neural network shares small filters over positions to learn loca
 | Dense128 + ReLU + Dropout0.3 | 128 | Combine features and regularize training |
 | Dense9 + Softmax | 9 | Produce normalized nine-class scores |
 
-```mermaid
-flowchart LR
-    I[52x52x1] --> C1[Conv32 + ReLU] --> P1[Pool 26x26]
-    P1 --> C2[Conv64 + ReLU] --> P2[Pool 13x13]
-    P2 --> C3[Conv128 + ReLU] --> P3[Pool 6x6]
-    P3 --> G[Global average] --> D[Dense128 + Dropout] --> S[Softmax9]
-```
+![cnn diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/cnn_en.png)
+
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_EN_cnn.mmd)
 
 Sparse categorical cross-entropy penalizes low assigned probability for the true class. Adam updates weights using gradients; its initial learning rate is 0.001. Balanced class weights are calculated only from training labels to increase rare-class loss contributions. Batch size is 64 and the limit is 30 epochs. EarlyStopping uses validation loss with patience 5 and restores the best weights; ReduceLROnPlateau uses patience 2 and factor 0.5. The test set does not select the weights.
 
@@ -170,45 +148,13 @@ The 30 random selections share one test set; they are not 30 independent manufac
 
 ## 10. Sequence, components, and deployment model
 
-```mermaid
-sequenceDiagram
-    actor User as Review user
-    participant UI as Browser
-    participant API as Flask review_app
-    participant Store as Saved test CSV
-    participant Policy as review_policy
-    User->>UI: Choose fraction, policy, cost
-    UI->>API: GET /api/review
-    API->>Store: Read probabilities and source IDs
-    API->>Policy: Score and select without truth
-    Policy-->>API: Selected positions
-    API->>API: Evaluate residuals after selection using truth
-    API-->>UI: Recommendations and metric JSON
-    User->>UI: Select item
-    UI->>API: GET /api/map/position
-    API-->>UI: Saved 52x52 map
-    UI-->>User: Canvas die-state rendering
-```
+![sequence diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/sequence_en.png)
 
-```mermaid
-flowchart TB
-    subgraph Local[Implemented deployment: local workstation]
-      subgraph Batch[Offline experiment process]
-        N[Public NPZ] --> Q[wafer_data validation]
-        Q --> T[TensorFlow CNN training]
-        T --> K[Calibration and test]
-        K --> F[Weights, CSV, JSON, held-out maps]
-        K --> O[Policies and SciPy MILP]
-        O --> R[Report and posters]
-      end
-      subgraph Serving[Local web simulator]
-        F --> A[Flask port 5001]
-        A --> P[Recompute probability-based selection]
-        A --> B[Browser Canvas and tables]
-      end
-    end
-    Future[Future: hosted server, authentication, review logs, monitoring] -. requires implementation .-> Serving
-```
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_EN_sequence.mmd)
+
+![deployment diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/deployment_en.png)
+
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_EN_deployment.mmd)
 
 The actual review server binds to `127.0.0.1:5001` and reads saved held-out predictions. The original `app.py` is a separate single-map inspector that can load a model file. The new review interface does not retrain the CNN per request, communicate with equipment, or execute production decisions. No database, cloud deployment, authentication, or monitoring has been implemented. Deployment architecture and batch training are separate concepts.
 

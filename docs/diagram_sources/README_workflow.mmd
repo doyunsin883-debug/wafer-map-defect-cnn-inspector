@@ -1,0 +1,9 @@
+flowchart TD
+    A[같은 불량률, 다른 위치 패턴<br/>Same fail rate, different geometry] --> B[공개 데이터 검증·정제<br/>Validate and clean]
+    B --> C[학습·검증·보정·테스트 분리<br/>Separate four data roles]
+    C --> D[CNN·랜덤포레스트 비교<br/>Compare two models]
+    D --> E[오류와 확신도 평가<br/>Evaluate errors and confidence]
+    E --> F[검토 인력이 제한된다면?<br/>What if review capacity is limited?]
+    F --> G[무작위·불확실성·예상손실 정책<br/>Compare review policies]
+    G --> H[시간 예산 MILP<br/>Optimize assumed time budgets]
+    H --> I[웹 비교·한계·불리한 결과 기록<br/>Viewer and evidence, including failures]

@@ -1,0 +1,5 @@
+flowchart LR
+    I[52x52x1] --> C1[Conv32 + ReLU] --> P1[Pool 26x26]
+    P1 --> C2[Conv64 + ReLU] --> P2[Pool 13x13]
+    P2 --> C3[Conv128 + ReLU] --> P3[Pool 6x6]
+    P3 --> G[Global average] --> D[Dense128 + Dropout] --> S[Softmax9]

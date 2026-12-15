@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph Local[Implemented deployment: local workstation]
+      subgraph Batch[Offline experiment process]
+        N[Public NPZ] --> Q[wafer_data validation]
+        Q --> T[TensorFlow CNN training]
+        T --> K[Calibration and test]
+        K --> F[Weights, CSV, JSON, held-out maps]
+        K --> O[Policies and SciPy MILP]
+        O --> R[Report and posters]
+      end
+      subgraph Serving[Local web simulator]
+        F --> A[Flask port 5001]
+        A --> P[Recompute probability-based selection]
+        A --> B[Browser Canvas and tables]
+      end
+    end
+    Future[Future: hosted server, authentication, review logs, monitoring] -. requires implementation .-> Serving

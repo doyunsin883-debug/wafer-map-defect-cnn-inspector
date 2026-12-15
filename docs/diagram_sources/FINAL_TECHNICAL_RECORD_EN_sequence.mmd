@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor User as Review user
+    participant UI as Browser
+    participant API as Flask review_app
+    participant Store as Saved test CSV
+    participant Policy as review_policy
+    User->>UI: Choose fraction, policy, cost
+    UI->>API: GET /api/review
+    API->>Store: Read probabilities and source IDs
+    API->>Policy: Score and select without truth
+    Policy-->>API: Selected positions
+    API->>API: Evaluate residuals after selection using truth
+    API-->>UI: Recommendations and metric JSON
+    User->>UI: Select item
+    UI->>API: GET /api/map/position
+    API-->>UI: Saved 52x52 map
+    UI-->>User: Canvas die-state rendering

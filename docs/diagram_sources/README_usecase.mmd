@@ -1,0 +1,7 @@
+flowchart LR
+    A[분석자 / Analyst] --> U1([검증·학습·평가<br/>Validate, train, evaluate])
+    A --> U2([보고서 생성<br/>Generate reports])
+    B[검토자 / Reviewer] --> U3([정책·검토량 선택<br/>Choose policy and capacity])
+    B --> U4([추천 맵 확인<br/>Inspect recommendations])
+    C[평가자 / Evaluator] --> U5([정답 공개<br/>Reveal truth])
+    U1 --> U3 --> U4 --> U5

@@ -1,0 +1,9 @@
+flowchart TB
+    subgraph PC[현재 배치 / Local workstation]
+      NPZ[Public NPZ] --> Train[오프라인 학습·보정 / Offline training]
+      Train --> Files[가중치·CSV·JSON / Artifacts]
+      Files --> App[Flask 127.0.0.1:5001]
+      App --> UI[Browser and Canvas]
+      Files --> Report[보고서·포스터 / Reports and posters]
+    end
+    Future[운영 서버·인증·모니터링 / Future production services] -. 미구현 / Not implemented .-> App

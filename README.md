@@ -14,6 +14,8 @@ Python · TensorFlow/Keras · CNN · Calibration · SciPy MILP · Flask
 
 </div>
 
+**모바일 전용 보기 / Mobile:** [한국어](docs/MOBILE_KR.md) · [English](docs/MOBILE_EN.md)
+
 ## 1. 프로젝트와 내 역할 / Project and contribution
 
 반도체 검사 후 각 다이를 정상·불량으로 기록한 **52×52 웨이퍼 맵**에서 9개 패턴을 분류하는 CNN을 구현하고, **사람이 모두 확인할 수 없을 때 어떤 예측부터 검토할지** 비교하는 시스템으로 확장했습니다. 같은 불량률에도 위치와 모양이 다를 수 있다는 질문에서 출발했습니다.
@@ -26,17 +28,9 @@ We classify nine patterns in **52×52 post-test die-state maps**, then compare w
 
 ## 2. 전체 사고와 진행 흐름 / Reasoning and workflow
 
-```mermaid
-flowchart TD
-    A[같은 불량률, 다른 위치 패턴<br/>Same fail rate, different geometry] --> B[공개 데이터 검증·정제<br/>Validate and clean]
-    B --> C[학습·검증·보정·테스트 분리<br/>Separate four data roles]
-    C --> D[CNN·랜덤포레스트 비교<br/>Compare two models]
-    D --> E[오류와 확신도 평가<br/>Evaluate errors and confidence]
-    E --> F[검토 인력이 제한된다면?<br/>What if review capacity is limited?]
-    F --> G[무작위·불확실성·예상손실 정책<br/>Compare review policies]
-    G --> H[시간 예산 MILP<br/>Optimize assumed time budgets]
-    H --> I[웹 비교·한계·불리한 결과 기록<br/>Viewer and evidence, including failures]
-```
+![workflow diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/workflow_kr.png)
+
+[Diagram source / 원본 코드](docs/diagram_sources/README_workflow.mmd)
 
 중간발표에서는 데이터·CNN 코드·검사 UI를 다뤘습니다. 최종발표 확장은 그 코드를 가져와 새 분할로 실제 학습·평가한 결과입니다. 기존 로컬 모델의 94.18% 메타데이터를 새 성능으로 재사용하지 않았습니다.
 
@@ -48,20 +42,19 @@ The midterm covered data, CNN implementation, and an inspection UI. The final ex
 
 1장은 전체 흐름과 실제 라벨 표본, 2장은 데이터와 모델 검증, 3장은 검토 의사결정과 상충관계입니다. PDF는 텍스트 검색·선택이 가능하고, 이미지는 클릭해 확대할 수 있습니다.
 
-![한국어 1장: 전체 흐름과 9개 패턴](output/pdf/poster_page_01.png)
-![한국어 2장: 데이터, CNN, 혼동행렬](output/pdf/poster_page_02.png)
-![한국어 3장: 검토정책과 최적화](output/pdf/poster_page_03.png)
+![한국어 1장: 전체 흐름과 9개 패턴](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/mobile_poster_page_01.png)
+![한국어 2장: 데이터, CNN, 혼동행렬](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/mobile_poster_page_02.png)
+![한국어 3장: 검토정책과 최적화](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/mobile_poster_page_03.png)
 
-<details>
-<summary><b>English posters — expand to read all three pages</b></summary>
+### English posters
 
 The pages explain the question and source patterns, data and measured model quality, and review allocation with unfavorable results. A searchable English PDF is linked above.
 
-![English 1: workflow and source patterns](output/pdf/poster_page_01_en.png)
-![English 2: data and model evaluation](output/pdf/poster_page_02_en.png)
-![English 3: review allocation and limitations](output/pdf/poster_page_03_en.png)
+![English 1: workflow and source patterns](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/mobile_poster_page_01_en.png)
+![English 2: data and model evaluation](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/mobile_poster_page_02_en.png)
+![English 3: review allocation and limitations](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/mobile_poster_page_03_en.png)
 
-</details>
+
 
 ## 4. 데이터와 패턴 / Data and pattern meaning
 
@@ -116,44 +109,17 @@ CNN 구조는 `Conv32 → pooling → Conv64 → pooling → Conv128 → pooling
 
 ## 7. 유스케이스·시퀀스·배치 구조 / Use cases, sequence, deployment
 
-```mermaid
-flowchart LR
-    A[분석자 / Analyst] --> U1([검증·학습·평가<br/>Validate, train, evaluate])
-    A --> U2([보고서 생성<br/>Generate reports])
-    B[검토자 / Reviewer] --> U3([정책·검토량 선택<br/>Choose policy and capacity])
-    B --> U4([추천 맵 확인<br/>Inspect recommendations])
-    C[평가자 / Evaluator] --> U5([정답 공개<br/>Reveal truth])
-    U1 --> U3 --> U4 --> U5
-```
+![usecase diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/usecase_kr.png)
 
-```mermaid
-sequenceDiagram
-    actor User as 사용자 / User
-    participant UI as Browser
-    participant API as Flask
-    participant Policy as Review policy
-    User->>UI: 정책·비율 / Policy and fraction
-    UI->>API: GET /api/review
-    API->>Policy: 확률로 선정 / Select using probabilities
-    Policy-->>API: 선정 인덱스 / Selected IDs
-    API->>API: 선정 후 평가 / Evaluate after selection
-    API-->>UI: 목록·지표 / List and metrics
-    User->>UI: 맵 선택 / Select map
-    UI->>API: GET /api/map/position
-    API-->>UI: 52x52 map
-```
+[Diagram source / 원본 코드](docs/diagram_sources/README_usecase.mmd)
 
-```mermaid
-flowchart TB
-    subgraph PC[현재 배치 / Local workstation]
-      NPZ[Public NPZ] --> Train[오프라인 학습·보정 / Offline training]
-      Train --> Files[가중치·CSV·JSON / Artifacts]
-      Files --> App[Flask 127.0.0.1:5001]
-      App --> UI[Browser and Canvas]
-      Files --> Report[보고서·포스터 / Reports and posters]
-    end
-    Future[운영 서버·인증·모니터링 / Future production services] -. 미구현 / Not implemented .-> App
-```
+![sequence diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/sequence_kr.png)
+
+[Diagram source / 원본 코드](docs/diagram_sources/README_sequence.mmd)
+
+![deployment diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/deployment_kr.png)
+
+[Diagram source / 원본 코드](docs/diagram_sources/README_deployment.mmd)
 
 Mermaid 유스케이스 관계도이며 정식 UML 도구 출력을 주장하지 않습니다. UC-01~08 명세, 예외와 수용조건, 구성요소·분석모델은 한·영 전체 기록에서 설명합니다. / Full use-case specifications, exceptions, acceptance criteria, analysis models, and architecture are explained in both records.
 

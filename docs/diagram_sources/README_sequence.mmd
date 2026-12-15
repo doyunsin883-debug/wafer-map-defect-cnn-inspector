@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor User as 사용자 / User
+    participant UI as Browser
+    participant API as Flask
+    participant Policy as Review policy
+    User->>UI: 정책·비율 / Policy and fraction
+    UI->>API: GET /api/review
+    API->>Policy: 확률로 선정 / Select using probabilities
+    Policy-->>API: 선정 인덱스 / Selected IDs
+    API->>API: 선정 후 평가 / Evaluate after selection
+    API-->>UI: 목록·지표 / List and metrics
+    User->>UI: 맵 선택 / Select map
+    UI->>API: GET /api/map/position
+    API-->>UI: 52x52 map

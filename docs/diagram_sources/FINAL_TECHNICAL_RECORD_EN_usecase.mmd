@@ -1,0 +1,11 @@
+flowchart LR
+    A[Analyst / developer] --> U1([Validate data])
+    A --> U2([Train, calibrate, evaluate])
+    A --> U3([Generate report])
+    B[Review user] --> U4([Choose policy and capacity])
+    B --> U5([Inspect recommended maps])
+    C[Offline evaluator] --> U6([Reveal truth])
+    subgraph S[Implemented system boundary]
+      U1 --> U2 --> U3
+      U2 --> U4 --> U5 --> U6
+    end

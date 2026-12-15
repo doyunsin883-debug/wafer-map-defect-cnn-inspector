@@ -1,0 +1,9 @@
+flowchart TD
+    Q[Equal fail rates can hide different patterns] --> D[Validate public maps and labels]
+    D --> M[Train nine-class CNN]
+    M --> E[Measure errors and class weaknesses]
+    E --> U[Human review capacity is limited]
+    U --> C[Calibrate probability estimates]
+    C --> P[Select cases within count or time budgets]
+    P --> R[Compare residual errors, assumed loss, workload]
+    R --> L[Record gains and unfavorable results]

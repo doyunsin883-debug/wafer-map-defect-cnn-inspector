@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph Local[현재 실제 배치: 사용자 로컬 PC]
+      subgraph Batch[오프라인 실험 프로세스]
+        N[공개 NPZ] --> Q[wafer_data 검증]
+        Q --> T[TensorFlow CNN 학습]
+        T --> K[온도 보정·테스트]
+        K --> F[가중치·CSV·JSON·테스트 맵]
+        K --> O[정책 비교·SciPy MILP]
+        O --> R[보고서·포스터 생성]
+      end
+      subgraph Serving[로컬 웹 시뮬레이터]
+        F --> A[Flask :5001]
+        A --> P[확률 기반 추천 재계산]
+        A --> B[브라우저 Canvas·표]
+      end
+    end
+    Future[향후: 운영 서버·인증·실제 검토 기록·모니터링] -. 추가 구현 필요 .-> Serving

@@ -14,17 +14,9 @@
 
 다음 질문은 “잘 맞히는 모델이 있으면 운영 문제도 해결되는가?”였다. 모델이 틀릴 수 있고 검토자가 모든 맵을 확인할 수 없으므로 **어떤 예측을 먼저 검토할지**가 별도 문제로 남았다. 이 단계에서 품질공학, 의사결정분석, 자원배분 최적화가 연결된다.
 
-```mermaid
-flowchart TD
-    Q[같은 불량률에도 다른 공간 패턴] --> D[공개 웨이퍼 맵과 라벨 검증]
-    D --> M[CNN으로 9종 패턴 분류]
-    M --> E[테스트 오류와 클래스별 약점 확인]
-    E --> U[모든 결과를 사람이 볼 수 없다]
-    U --> C[보정된 예측 확률로 불확실성 계산]
-    C --> P[검토 건수와 시간 예산 아래 대상 선정]
-    P --> R[잔여 오류·가정 손실·검토량 비교]
-    R --> L[정책의 이득과 불리한 조건을 함께 기록]
-```
+![workflow diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/workflow_kr.png)
+
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_KR_workflow.mmd)
 
 ## 3. 데이터사이언스 유스케이스 명세
 
@@ -54,20 +46,9 @@ flowchart TD
 
 예외: 실험 미완료 시 API는 503과 안내문을 반환한다. 범위를 벗어난 맵 위치에는 400을 반환한다. 화면에서 검토 비율을 바꿔도 CNN을 재학습하지 않는다. 사람의 실제 판정 입력을 저장하는 기능은 구현하지 않았다.
 
-```mermaid
-flowchart LR
-    A[분석자·모델 개발자] --> U1([데이터 검증])
-    A --> U2([학습·보정·평가])
-    A --> U3([보고서 생성])
-    B[품질검토 사용자] --> U4([정책·검토량 선택])
-    B --> U5([추천 맵 확인])
-    C[오프라인 평가자] --> U6([정답 공개])
-    subgraph S[구현된 시스템 경계]
-      U1 --> U2 --> U3
-      U2 --> U4 --> U5
-      U5 --> U6
-    end
-```
+![usecase diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/usecase_kr.png)
+
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_KR_usecase.mmd)
 
 위 그림은 Mermaid로 표현한 유스케이스 관계도다. 정식 UML의 타원 표기 전체를 구현한 도구 출력과는 구분한다.
 
@@ -118,13 +99,9 @@ flowchart LR
 | Dense 128 + ReLU, Dropout 0.3 | 128 | 특징 결합; 학습 중 일부 활성값을 제거해 과적합 억제 |
 | Dense 9 + Softmax | 9 | 9개 클래스 점수를 합이 1인 확률 형태로 변환 |
 
-```mermaid
-flowchart LR
-    I[52×52×1] --> C1[Conv32 + ReLU] --> P1[Pool 26×26]
-    P1 --> C2[Conv64 + ReLU] --> P2[Pool 13×13]
-    P2 --> C3[Conv128 + ReLU] --> P3[Pool 6×6]
-    P3 --> G[Global average] --> D[Dense128 + Dropout] --> S[Softmax9]
-```
+![cnn diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/cnn_kr.png)
+
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_KR_cnn.mmd)
 
 손실함수는 sparse categorical cross-entropy다. 정답 클래스에 낮은 확률을 주면 더 큰 손실을 준다. Adam(초기 학습률 0.001)은 기울기를 이용해 가중치를 갱신한다. 학습 집합에서 계산한 balanced class weight로 드문 클래스의 손실 기여를 높였다. 최대 30 epoch, batch size 64, 검증 loss가 개선되지 않으면 EarlyStopping(patience 5), 학습률 감소(patience 2, factor 0.5)를 사용했다. 최종 테스트 대신 **검증 loss**로 가중치를 선택했다.
 
@@ -178,45 +155,13 @@ SciPy `milp`의 HiGHS solver를 사용했다. 제한시간 15초, 상대 MIP gap
 
 ## 10. 시스템 설계: 시퀀스·구성요소·배치 모델
 
-```mermaid
-sequenceDiagram
-    actor User as 검토 사용자
-    participant UI as 브라우저
-    participant API as Flask review_app
-    participant Store as 테스트 예측 CSV
-    participant Policy as review_policy
-    User->>UI: 비율·정책·비용 선택
-    UI->>API: GET /api/review
-    API->>Store: 확률·원본 인덱스 읽기
-    API->>Policy: 정답 없이 점수·선정 계산
-    Policy-->>API: 선정 인덱스
-    API->>API: 선정 후 정답으로 잔여 오류 평가
-    API-->>UI: 추천 목록·평가지표 JSON
-    User->>UI: 추천 표본 클릭
-    UI->>API: GET /api/map/position
-    API-->>UI: 저장된 52×52 맵
-    UI-->>User: Canvas에 다이 상태 표시
-```
+![sequence diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/sequence_kr.png)
 
-```mermaid
-flowchart TB
-    subgraph Local[현재 실제 배치: 사용자 로컬 PC]
-      subgraph Batch[오프라인 실험 프로세스]
-        N[공개 NPZ] --> Q[wafer_data 검증]
-        Q --> T[TensorFlow CNN 학습]
-        T --> K[온도 보정·테스트]
-        K --> F[가중치·CSV·JSON·테스트 맵]
-        K --> O[정책 비교·SciPy MILP]
-        O --> R[보고서·포스터 생성]
-      end
-      subgraph Serving[로컬 웹 시뮬레이터]
-        F --> A[Flask :5001]
-        A --> P[확률 기반 추천 재계산]
-        A --> B[브라우저 Canvas·표]
-      end
-    end
-    Future[향후: 운영 서버·인증·실제 검토 기록·모니터링] -. 추가 구현 필요 .-> Serving
-```
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_KR_sequence.mmd)
+
+![deployment diagram / 다이어그램](https://raw.githubusercontent.com/doyunsin883-debug/wafer-map-defect-cnn-inspector/main/assets/final_diagrams/deployment_kr.png)
+
+[Diagram source / 원본 코드](../docs/diagram_sources/FINAL_TECHNICAL_RECORD_KR_deployment.mmd)
 
 현재 ‘배치’는 위 소프트웨어의 **배치 구조(deployment)**다. 배치 학습(batch training)과 혼동하지 않는다. `review_app.py`는 로컬 `127.0.0.1:5001`에서 저장된 테스트 결과를 읽는다. 원래 `app.py`는 별도 모델 파일을 불러오는 단일 맵 검사 도구다. 이번 추천 화면은 요청마다 CNN을 실시간 재학습하거나 실제 장비에 접속하지 않는다. 데이터베이스·클라우드·사용자 인증·자동 생산 의사결정은 구현하지 않았다.
 
