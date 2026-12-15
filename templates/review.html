@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>웨이퍼 품질검토 의사결정</title>
+<style>
+body{margin:0;background:#eef3f7;color:#172a3b;font-family:system-ui,'Malgun Gothic',sans-serif}main{max-width:1180px;margin:auto;padding:38px}h1{font-size:30px;margin-bottom:8px}.sub{color:#50667a;line-height:1.7}.panel,.card{background:white;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 3px 15px #19384b0b}label{display:inline-block;margin:8px 22px 8px 0}select,input,button{padding:9px;border:1px solid #bdcbd6;border-radius:7px}button{background:#124f70;color:white;cursor:pointer}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.card b{display:block;font-size:29px;color:#146e83;margin-top:10px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:12px;border-bottom:1px solid #e0e7ed}tr:hover{background:#f0f8fa;cursor:pointer}canvas{width:312px;max-width:100%;image-rendering:pixelated}.detail{display:flex;gap:35px;align-items:center}.tag{color:#a44632}small{color:#5d7182}#status{line-height:1.7}
+@media(max-width:700px){main{padding:16px}h1{font-size:24px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}.card b{font-size:22px}.detail{flex-direction:column;align-items:flex-start}.panel{overflow-x:auto;padding:14px}label{display:block;margin:12px 0}select{max-width:100%}table{min-width:680px}}
+@media(max-width:350px){.metrics{grid-template-columns:1fr}main{padding:10px}h1{font-size:21px}}
+</style><main>
+<small>InFact · FINAL PROJECT EXTENSION · 고정 테스트 결과 기반 시뮬레이션</small>
+<h1>어떤 웨이퍼 맵을 먼저 검토할 것인가?</h1>
+<div class="sub">CNN의 패턴 예측을 검토 인력의 업무 선택으로 연결합니다. 선택에는 예측값만 사용하며, 정답은 선택 후 평가에 사용합니다.</div>
+<div class="panel"><label>검토 가능 비율 <select id="fraction"><option value="0">0%</option><option value=".1">10%</option><option value=".2" selected>20%</option><option value=".3">30%</option></select></label>
+<label>검토 정책 <select id="policy"><option value="expected_loss">예상 오류손실 우선</option><option value="uncertainty">불확실성 우선</option><option value="random">무작위 (seed 42)</option></select></label>
+<label>결함 패턴 → 정상 오분류 비용 <select id="cost"><option>1</option><option selected>5</option><option>10</option></select></label>
+<button onclick="update()">대안 비교</button><p><label><input type="checkbox" id="truth" onchange="renderRows()">평가용 정답 공개</label></p><small>나머지 오분류 비용은 1입니다. 실제 손실액·검토시간을 측정한 값이 아닙니다.</small></div>
+<div id="status">실험 결과를 불러오는 중입니다.</div><div class="metrics" id="metrics"></div>
+<div class="panel detail"><canvas id="map" width="312" height="312"></canvas><div id="detail">아래 목록을 선택하면 원본 웨이퍼 맵을 표시합니다.<p>회색: 웨이퍼 바깥 · 청록: 정상 다이 · 주황: 불량 다이</p></div></div>
+<div class="panel"><h3>검토 추천 목록 <small>상위 40건 표시</small></h3><table><thead><tr><th>순위</th><th>원본 인덱스</th><th>CNN 예측</th><th>보정 확신도</th><th>예상 손실</th><th>평가용 정답</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="sub">자동 폐기·출하 판정 도구가 아닙니다. 패턴 분류의 검토 지원을 위한 공개 데이터 실험이며, 실제 장비·로트·공정 원인을 진단하지 않습니다.</p>
+</main><script>
+let result;
+async function update(){let q=new URLSearchParams();for(let id of ['fraction','policy','cost'])q.set(id,document.getElementById(id).value);let r=await fetch('/api/review?'+q);result=await r.json();if(!r.ok){document.getElementById('status').textContent=result.error;return}document.getElementById('status').textContent=result.assumptions;document.getElementById('metrics').innerHTML=[['테스트 웨이퍼',result.total],['검토 대상',result.review_count],['잔여 오분류',result.baseline_errors+' → '+result.residual_errors],['잔여 가정 손실점수',result.baseline_cost.toFixed(1)+' → '+result.residual_cost.toFixed(1)]].map(([k,v])=>`<div class="card">${k}<b>${v}</b></div>`).join('');renderRows();if(result.samples.length)show(0)}
+function renderRows(){if(!result)return;let reveal=document.getElementById('truth').checked;document.getElementById('rows').innerHTML=result.samples.map((s,i)=>`<tr onclick="show(${i})"><td>${i+1}</td><td>${s.source_index}</td><td>${s.prediction}</td><td>${(s.confidence*100).toFixed(1)}%</td><td>${s.expected_loss.toFixed(3)}</td><td>${reveal?s.truth:'숨김'}</td></tr>`).join('')}
+async function show(i){let s=result.samples[i];let d=await(await fetch('/api/map/'+s.position)).json();let ctx=document.getElementById('map').getContext('2d');let colors=['#e8edf0','#1d928e','#eb794f'];d.map.forEach((r,y)=>r.forEach((v,x)=>{ctx.fillStyle=colors[v];ctx.fillRect(x*6,y*6,6,6)}));document.getElementById('detail').textContent=`원본 #${s.source_index} · 예측 ${s.prediction} · 보정 확신도 ${(s.confidence*100).toFixed(1)}% · 예상 오류손실 ${s.expected_loss.toFixed(3)}. 우선순위는 정책의 점수를 기준으로 계산됩니다.`}
+update();
+</script></html>

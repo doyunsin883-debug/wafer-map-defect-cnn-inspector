@@ -1,0 +1,22 @@
+{
+  "raw_maps": 38015,
+  "historical_normal_plus_single": 8015,
+  "excluded_mixed_defect": 30000,
+  "excluded_undocumented_die_value": 105,
+  "cleaned_usable": 7910,
+  "class_counts": {
+    "Normal": 1000,
+    "Center": 1000,
+    "Donut": 1000,
+    "Edge-Loc": 1000,
+    "Edge-Ring": 1000,
+    "Loc": 1000,
+    "Near-Full": 141,
+    "Scratch": 1000,
+    "Random": 769
+  },
+  "invalid_policy": "exclude_complete_maps; never infer value 3",
+  "duplicate_maps_removed": 20,
+  "conflicting_groups_removed": 0,
+  "final_unique_maps": 7890
+}

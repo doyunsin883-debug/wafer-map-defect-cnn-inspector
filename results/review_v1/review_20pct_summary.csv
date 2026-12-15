@@ -1,0 +1,4 @@
+policy,review_count,residual_error_rate,residual_cost,residual_missed_patterns
+expected_loss,236.0,0.0076013513513513,9.0,0.0
+random,236.0,0.03403716216216209,40.3,0.0
+uncertainty,236.0,0.0076013513513513,9.0,0.0

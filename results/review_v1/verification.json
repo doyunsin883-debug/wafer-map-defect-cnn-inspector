@@ -1,0 +1,10 @@
+{
+  "unit_tests_passed": 6,
+  "cross_split_canonical_duplicates": 0,
+  "budget_violations": 0,
+  "api_checks": "passed",
+  "heldout_total": 1184,
+  "selected_20pct": 236,
+  "baseline_errors": 51,
+  "residual_errors_20pct_expected_loss": 9
+}

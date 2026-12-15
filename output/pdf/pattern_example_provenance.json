@@ -1,0 +1,41 @@
+{
+  "selection": "Training split only; maximize simple visual contrast for explanation, not performance evaluation",
+  "samples": [
+    {
+      "class_name": "Normal",
+      "source_index": 34064
+    },
+    {
+      "class_name": "Center",
+      "source_index": 12019
+    },
+    {
+      "class_name": "Donut",
+      "source_index": 24645
+    },
+    {
+      "class_name": "Edge-Loc",
+      "source_index": 25971
+    },
+    {
+      "class_name": "Edge-Ring",
+      "source_index": 26978
+    },
+    {
+      "class_name": "Loc",
+      "source_index": 32996
+    },
+    {
+      "class_name": "Near-Full",
+      "source_index": 34902
+    },
+    {
+      "class_name": "Scratch",
+      "source_index": 37074
+    },
+    {
+      "class_name": "Random",
+      "source_index": 33283
+    }
+  ]
+}

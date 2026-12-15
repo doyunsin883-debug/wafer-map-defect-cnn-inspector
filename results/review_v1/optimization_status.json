@@ -1,0 +1,83 @@
+[
+  {
+    "missed_pattern_cost": 1.0,
+    "fraction": 0.1,
+    "budget_units": 238,
+    "solver_status": 0,
+    "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "mip_gap": 0.0,
+    "expected_gain": 34.96426300642665
+  },
+  {
+    "missed_pattern_cost": 1.0,
+    "fraction": 0.2,
+    "budget_units": 477,
+    "solver_status": 0,
+    "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "mip_gap": 0.0002934065941187323,
+    "expected_gain": 40.96977428381068
+  },
+  {
+    "missed_pattern_cost": 1.0,
+    "fraction": 0.3,
+    "budget_units": 716,
+    "solver_status": 0,
+    "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "mip_gap": 0.00025549020067767715,
+    "expected_gain": 42.88479552794011
+  },
+  {
+    "missed_pattern_cost": 5.0,
+    "fraction": 0.1,
+    "budget_units": 238,
+    "solver_status": 0,
+    "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "mip_gap": 0.0,
+    "expected_gain": 34.96426300642665
+  },
+  {
+    "missed_pattern_cost": 5.0,
+    "fraction": 0.2,
+    "budget_units": 477,
+    "solver_status": 0,
+    "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "mip_gap": 0.0,
+    "expected_gain": 41.01059005466548
+  },
+  {
+    "missed_pattern_cost": 5.0,
+    "fraction": 0.3,
+    "budget_units": 716,
+    "solver_status": 0,
+    "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "mip_gap": 0.0,
+    "expected_gain": 42.941095728343484
+  },
+  {
+    "missed_pattern_cost": 10.0,
+    "fraction": 0.1,
+    "budget_units": 238,
+    "solver_status": 0,
+    "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "mip_gap": 0.0,
+    "expected_gain": 34.99262973949756
+  },
+  {
+    "missed_pattern_cost": 10.0,
+    "fraction": 0.2,
+    "budget_units": 477,
+    "solver_status": 0,
+    "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "mip_gap": 0.0,
+    "expected_gain": 41.07154491504777
+  },
+  {
+    "missed_pattern_cost": 10.0,
+    "fraction": 0.3,
+    "budget_units": 716,
+    "solver_status": 0,
+    "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "mip_gap": 0.00013130865579746146,
+    "expected_gain": 43.03361515019172
+  }
+]
